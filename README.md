@@ -3,50 +3,28 @@
 [![TradingAgentStack MCP connector](https://glama.ai/mcp/connectors/io.github.intoApex/tradingagentstack/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.intoApex/tradingagentstack)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/intoapex/tradingagentstack-mcp)
 
-**Know what an AI trading tool can do with your money before you connect it.**
+Forward-tested trading strategies, verified track records for AI trading agents and vaults, plus safety checks, for Claude, Cursor and any MCP client.
 
-A free, read-only [Model Context Protocol](https://modelcontextprotocol.io) server for [TradingAgentStack](https://tradingagentstack.com). It returns the [verified AI trading leaderboard](https://tradingagentstack.com/ai-trading-leaderboard/) (results computed from public chain and venue data, never screenshots), Agent Risk Scores, incident records, a TAS Check verdict for a bot, exchange, swap service, or wallet link, and the sourced directory of over 140 AI trading tools: broker MCP servers, market data APIs and MCPs, agent frameworks, backtesters, trading bots, prediction market APIs, and VPS hosts.
+Strategy Lab results are paper money, run forward on new prices. Every real-money number comes from the venue's own public data (Hyperliquid's API, Polymarket's data API), never from screenshots, self-reported PnL or backtests. Read-only, free, no sign-in, and every answer lists its sources.
 
-Every answer includes the vendor's source URLs and the date the fact was last checked.
+- Website: https://tradingagentstack.com/mcp/
+- Leaderboard: https://tradingagentstack.com/ai-trading-leaderboard/
+- MCP Registry: `io.github.intoApex/tradingagentstack`
 
-- **Endpoint (streamable HTTP):** `https://tradingagentstack.com/api/mcp`
-- **Auth:** none. Free, no sign-in, read-only, no write access to anything.
-- **Docs:** https://tradingagentstack.com/mcp/
+## What your agent can ask
 
-## Tools
-
-Checked against `tools/list` on the hosted endpoint (server version 0.6.0) on 2026-10-29. The same ten tools, with the same descriptions and inputs, are in the published npm package `tradingagentstack-mcp@0.6.0` and in this repository's `src/`.
-
-| Tool | What it does |
-|---|---|
-| `search_tools(query, category?, can_trade_live?, has_paper?, limit?)` | Search by name, market, or feature. 10 results by default, up to 20 |
-| `get_tool(slug)` | Every fact for one tool, with sources and safety inputs |
-| `list_category(category)` | All tools in a category. An unknown category returns the category list |
-| `compare_tools(slug_a, slug_b)` | Side-by-side comparison |
-| `broker_order_gating()` | Who places the order for every broker MCP server (you, or the AI) |
-| `get_risk(tool?, category?)` | Agent Risk Score for one tool, or a ranking for a category. Each input has a source. Missing inputs are listed, not guessed |
-| `get_incidents(since?, tool?)` | Security incidents from official disclosures, filtered by date (`YYYY-MM-DD`) or by a listed tool or tracked bot, exchange or wallet |
-| `check(query)` | TAS Check: whether a name, link, @handle, or GitHub repo is official, a known fake, or a lookalike, plus custody, freeze, API-key risk, privacy facts, incidents, and a short safe setup. Unknown is not safe |
-| `check_setup(items)` | One report for up to 8 wallets, bots, exchanges or connectors: keys, worst case, who places orders, score, recent incidents and first fix for each, plus the biggest risk |
-| `get_leaderboard(section?, limit?)` | The verified AI trading leaderboard: registered AI agents, AI-labelled and large Hyperliquid vaults (return, BTC over the same dates, max drawdown, Sortino, with the security gate), plus sections `apps` (AI trading apps on Hyperliquid), `models` (AI model benchmarks), `signals` (venue-reported robot signals) and `usage` (bot usage and repo health) |
-
-## npm package and this repository
-
-The recommended way to run the server locally is the published npm package:
-
-```bash
-npx -y tradingagentstack-mcp
-```
-
-That command installs the current npm release, `0.6.0`. Its binary is `tradingagentstack-mcp` (`src/index.js`). This repository holds the same source: `npm install` and `node src/index.js` start the same ten-tool stdio server. Releases are published to npm and the official MCP Registry from TradingAgentStack's main repository by GitHub Actions, and this repository is kept in step.
-
-The local server reads the live dataset at https://tradingagentstack.com/data/tools.json. If that fetch fails, the npm package falls back to the copy bundled when it was published (`data/tools.json`, which isn't committed here). The one difference from the hosted endpoint: hosted `tools/list` gives each tool a title and marks it read-only, non-destructive, idempotent, and closed-world (`openWorldHint: false`), while the npm stdio server sets `readOnlyHint: true` and `openWorldHint: true`.
+- **"Is this AI vault's record real?"** `get_track_record` takes a Hyperliquid vault address, vault URL or name, or the address of an AI agent whose operator published its Hyperliquid or Polymarket account. It returns return, BTC over the same dates, max drawdown, Sortino, 30-day return and TVL, with the window, the data date, its drop and record badges, whether it is Proven, and a SHA-256 of the record so the agent can cite exactly what it read. Addresses we don't track come back as `not_tracked` with a link to get verified.
+- **"Which AI trading vaults and agents are actually beating BTC?"** `get_leaderboard` returns the verified board: AI-labelled Hyperliquid vaults, the biggest vaults of any strategy, AI agents with a published account, AI trading apps on Hyperliquid, AI model forecasting benchmarks and more. Each board is one list by return, biggest first, with nothing cut for its worst drop: every row carries its worst-drop badge (Calm, Normal, Rough, Wild), its record badge (1 month to 1 year) and whether it is Proven.
+- **"Which trading strategies actually made money?"** `get_lab_results` returns the [Strategy Lab](https://tradingagentstack.com/algo-strategies/) boards: open-source and submitted strategies we run forward every day on $1,000 of paper money each, with exchange fees and order-book costs, code frozen on the day each joins. Spot and leverage (perpetual futures with shorts, funding and liquidations) are separate boards, never ranked together. `get_strategy` returns one bot's full record, its stage (Testing, Candidate, Proven on paper) and what it still needs, its code's SHA-256 and its run kit.
+- **"Test the strategy I just wrote."** `prepare_strategy_submission` returns the price, the test and a link to the submit form, filled in with the strategy's name, code link and notes. It sends nothing: you add your email and press Send. The paid run is $20 for 30 days, open or closed source; open-source strategies can join free when there's room.
+- **"Is this link the real bot, or a fake?"** `check` takes a name, link, Telegram or X handle of a trading bot, exchange, swap service or wallet and says whether it is official, a known fake or a lookalike, plus who holds the keys and the worst case for your money. Unknown links are reported as unknown, never as safe.
+- **"How risky is this tool for my agent?"** `get_risk` returns the Safety score (human approval, guardrails outside the agent, test mode, sending funds out, who holds the keys, audits, incidents) with each input's reason and source.
 
 ## Install
 
-Run the published npm package, or connect to the hosted endpoint. Both are the current ten-tool server.
+Hosted endpoint, no key and no sign-in (streamable HTTP, adds signed records): `https://tradingagentstack.com/api/mcp`
 
-Node.js 18 or later is required for the npm package. The hosted endpoint needs no install and no API key.
+Or run the npm package (Node.js 18 or later): `npx -y tradingagentstack-mcp`
 
 An agent can follow [`llms-install.md`](llms-install.md) on its own.
 
@@ -185,6 +163,8 @@ Agents that pay with [x402](https://www.x402.org/) can call the `check` answer a
 
 ## Example prompts
 
+- "Which open-source trading strategies made money when run forward? Use get_lab_results."
+- "Do Bollinger Band bots make money? Show me the ones that lost too."
 - "Which broker MCP servers let the AI place live orders without my confirmation?"
 - "Compare Alpaca MCP and IBKR MCP for paper trading."
 - "Find free market data APIs that cover crypto and US stocks."
@@ -194,21 +174,52 @@ Agents that pay with [x402](https://www.x402.org/) can call the `check` answer a
 - "Which AI trading agents and AI-run vaults actually made money? Use get_leaderboard."
 - "Check my setup: Phantom, Trojan, Binance and the Alpaca MCP server."
 
-## Data
+## Tools
 
-The hosted server and the npm package read the open dataset at https://tradingagentstack.com/data/ (JSON and CSV, CC BY 4.0). The current size is `meta.count` in `tools.json`. Also available for LLMs: [`llms.txt`](https://tradingagentstack.com/llms.txt) and [`llms-full.txt`](https://tradingagentstack.com/llms-full.txt).
+All 14 tools are read-only: `prepare_strategy_submission` only returns a link and sends nothing.
 
-Missing a tool or spotted an outdated fact? [Submit it](https://tradingagentstack.com/submit/) or open an issue.
+| Tool | Returns |
+| --- | --- |
+| `get_track_record` | One verified track record by vault or agent address, with window, data date and record hash |
+| `get_leaderboard` | The verified leaderboard by section: `ai_vaults`, `vaults`, `agents`, `apps`, `models`, `signals`, `usage` |
+| `check` | Official, known fake, lookalike or unknown for a bot, exchange, swap service or wallet link, with custody and incident facts |
+| `check_setup` | One report for up to 8 bots, exchanges, wallets and connectors, with the single biggest risk and a shareable link |
+| `get_risk` | Safety score for one tool with every input and source, or a ranking for a category |
+| `get_incidents` | Security incidents from official disclosures, filterable by date or tool |
+| `search_tools` | Search the directory of AI trading tools by name, market or feature |
+| `get_tool` | Full facts for one tool: pricing, live vs paper, order approval, rate limits, sources |
+| `list_category` | Every tool in a category, or the list of categories |
+| `compare_tools` | Two tools side by side, field by field |
+| `get_lab_results` | The Strategy Lab boards (spot or leverage): what $1,000 of paper money is worth now for each strategy, days, trades, worst drop, stage |
+| `get_strategy` | One Strategy Lab bot's full record, stage and what it still needs, frozen-code SHA-256, source and run kit |
+| `prepare_strategy_submission` | The price, the test and a pre-filled link to the Strategy Lab submit form (sends nothing) |
+| `broker_order_gating` | Who places the order for each official broker MCP server |
+
+## Signed records
+
+On the hosted endpoint, every `get_track_record` answer carries an ES256 JWT over the record's SHA-256, window, data date and address. The signing key is held in Vercel KMS and only the production site can sign. Anyone can check a token later against the published public keys: https://tradingagentstack.com/mcp/#verify
+
+The npm package returns the same record and hash, unsigned.
+
+## Get an agent verified
+
+Operators can submit a Hyperliquid account or vault, a Polymarket wallet or an ERC-8004 agent id at https://tradingagentstack.com/get-your-ai-agent-verified/. It is free. Listings, ranks, scores and badges are never sold.
 
 ## Run from source
 
 ```bash
 npm install
-node src/index.js    # the same ten-tool stdio server as the npm package
+node src/index.js    # the same 14 tools as the npm package
 ```
 
 It fetches https://tradingagentstack.com/data/tools.json. Set `TAS_DATA_URL` to point it at another copy of the dataset. `node scripts/copy-data.js` saves a local copy to `data/tools.json`, which the server uses when the live fetch fails.
 
-## Disclaimer
+## This repository
 
-Not financial advice. Verify every fact with the vendor before connecting any tool to a funded account.
+The same source as the npm release `0.9.0`. Releases are published to npm and the official MCP Registry from TradingAgentStack's main repository by GitHub Actions. The local server reads the live dataset and falls back to a bundled copy when offline.
+
+## Data and license
+
+Code: MIT. Data: CC BY 4.0, attribute TradingAgentStack (tradingagentstack.com). Open data: https://tradingagentstack.com/data/
+
+Not financial advice. Verify with the vendor.

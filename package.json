@@ -1,7 +1,7 @@
 {
   "name": "tradingagentstack-mcp",
-  "version": "0.6.0",
-  "description": "Read-only MCP server for TradingAgentStack: check a bot, exchange, swap service or wallet before you connect (official link, known fake or lookalike), Agent Risk Scores for agent wallets and exchanges, incidents, and a sourced directory of AI trading tools.",
+  "version": "0.9.0",
+  "description": "Read-only MCP server for TradingAgentStack: forward-tested trading strategies (Strategy Lab), verified track records for AI trading agents and vaults (return vs BTC, max drawdown, Sortino, computed from public venue data, signed on the hosted endpoint), safety scores, incidents, and a check for bots, exchanges and wallets before you connect.",
   "mcpName": "io.github.intoApex/tradingagentstack",
   "type": "module",
   "bin": {
@@ -20,13 +20,20 @@
   },
   "keywords": [
     "ai-agents",
+    "ai-trading",
     "broker",
+    "freqtrade",
     "crypto",
+    "hyperliquid",
+    "leaderboard",
     "market-data",
     "mcp",
     "model-context-protocol",
     "phishing",
+    "polymarket",
     "risk",
+    "strategy-lab",
+    "track-record",
     "trading",
     "wallet-security"
   ],
