@@ -18,7 +18,8 @@ export const RISK_ORDER = [
   ["recent_incident", "An incident in the last 12 months"],
   ["approval_optional", "Order approval is optional and can be switched off"],
 ];
-const pct = (r) => (r && r.max ? Math.round((100 * r.score) / r.max) : null);
+// One Safety score since 2026-11-01 (the Agent Risk Score is merged into it): the score and its inputs come from safety_* fields.
+const safetyScore = (t) => ({ kind: "Safety score", value: `${t.safety_pct}%${t.safety_partial ? " (partial)" : ""}` });
 function findTool(tools, q) {
   const s = slugify(q); if (!s) return null;
   return tools.find((t) => t.slug === s) || tools.find((t) => slugify(t.name) === s) || (s.length >= 4 ? tools.find((t) => t.slug.startsWith(s + "-") || slugify(t.name).startsWith(s + "-")) : null) || null;
@@ -39,7 +40,7 @@ function fromService(e, d, verdict, today) {
   if (e.status) flags.push("active_incident");
   if ((e.custody || {}).who_holds_keys === "service") flags.push("service_holds_keys");
   if (recent.length) flags.push("recent_incident");
-  const score = t && t.risk_v2 ? { kind: "Agent Risk Score", value: `${pct(t.risk_v2)}%${t.risk_v2.partial ? " (partial)" : ""}` } : t ? { kind: "Safety score", value: `${t.safety_pct}%${t.safety_partial ? " (partial)" : ""}` } : null;
+  const score = t ? safetyScore(t) : null;
   return { name: e.name, type: KIND[e.kind] || e.kind, page: `https://tradingagentstack.com/check/${e.slug}/`, token: (bad ? "x:" : "c:") + e.slug,
     link_verdict: verdict && verdict !== "name" ? verdict : null,
     keys: KEYS[(e.custody || {}).who_holds_keys] || null, keys_source: (e.custody || {}).source || null,
@@ -52,8 +53,8 @@ function fromService(e, d, verdict, today) {
 function fromTool(t, d, today) {
   const recent = (d.incidents || []).filter((i) => (i.tools || []).includes(t.name) && i.date >= since12(today)).sort((a, b) => (a.date < b.date ? 1 : -1));
   const flags = [];
-  const ri = (t.risk_v2 || {}).inputs || {};
-  const noLimits = (ri.limits || {}).points === 0 && (ri.withdraw || {}).points === 0;
+  const si = t.safety_inputs || {}, sn = t.safety_notes || {}, ss = t.safety_sources || {};
+  const noLimits = si.approval === 0 && si.withdraw === 0;
   if (t.who_places_order === "AI trades directly") flags.push("ai_trades_directly");
   if (noLimits) flags.push("no_limits");
   if (recent.length) flags.push("recent_incident");
@@ -64,9 +65,9 @@ function fromTool(t, d, today) {
     ? (paper ? "Start on paper first, then cap order size and daily loss and require your approval before going live." : "Cap order size and daily loss and require your approval for each order before going live.")
     : paper ? "Start on paper, demo or testnet first." : null;
   return { name: t.name, type: t.category_label, page: t.page, token: "t:" + t.slug, link_verdict: null,
-    keys: (ri.custody || {}).note || null, keys_source: (ri.custody || {}).source || null, worst_case: null, status: null,
+    keys: ss.keys ? sn.keys || null : null, keys_source: ss.keys || null, worst_case: null, status: null,
     who_places_order: t.who_places_order || null, order_note: t.order_gating_note || null,
-    score: t.risk_v2 ? { kind: "Agent Risk Score", value: `${pct(t.risk_v2)}%${t.risk_v2.partial ? " (partial)" : ""}` } : { kind: "Safety score", value: `${t.safety_pct}%${t.safety_partial ? " (partial)" : ""}` },
+    score: safetyScore(t),
     incidents_last_12_months: recent.length, latest_incident: recent[0] ? { date: recent[0].date, title: recent[0].title, source: recent[0].source } : null,
     data_breaches: null, first_fix: fix, flags, last_checked: t.last_checked };
 }

@@ -2,9 +2,25 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.intoApex/tradingagentstack",
   "title": "TradingAgentStack",
-  "description": "Check bots, exchanges and wallets before you connect; Agent Risk Scores, incidents, sources.",
-  "version": "0.6.0",
+  "description": "Verified results for AI trading bots, vaults and algo strategies, plus safety scores and incidents.",
+  "version": "0.9.0",
   "websiteUrl": "https://tradingagentstack.com/mcp/",
+  "icons": [
+    {
+      "src": "https://tradingagentstack.com/apple-touch-icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "180x180"
+      ]
+    },
+    {
+      "src": "https://tradingagentstack.com/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/intoApex/ai-trading-tools",
     "source": "github",
@@ -14,7 +30,7 @@
     {
       "registryType": "npm",
       "identifier": "tradingagentstack-mcp",
-      "version": "0.6.0",
+      "version": "0.9.0",
       "transport": {
         "type": "stdio"
       }

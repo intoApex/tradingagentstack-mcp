@@ -1,6 +1,6 @@
 # TradingAgentStack
 
-Read-only: the verified AI trading leaderboard (results computed from public chain and venue data), Agent Risk Scores, incident records, a check for official, fake, and lookalike links, and a directory of over 140 AI trading tools. Every answer includes vendor source URLs and the date the fact was last checked.
+Read-only: trading strategies run forward on paper money (the Strategy Lab), the verified AI trading leaderboard (results computed from public chain and venue data), Agent Risk Scores, incident records, a check for official, fake, and lookalike links, and a directory of over 200 AI trading tools. Every answer includes vendor source URLs and the date the fact was last checked.
 
 Call a tool before answering a question about a product, a link, a fee, an order-approval rule, or a safety fact. If a tool returns no match, say so.
 
@@ -16,8 +16,13 @@ Call a tool before answering a question about a product, a link, a fee, an order
 - `check`: name, link, @handle, or GitHub repo of a Telegram bot, exchange, swap service, or wallet. Verdicts are official, listed, known fake, lookalike, name match, or unknown. Unknown is not safe.
 - `check_setup`: up to 8 wallets, bots, exchanges or connectors in one report, with the biggest risk and the first fix for each.
 - `get_leaderboard`: verified performance of registered AI agents and AI-labelled and large Hyperliquid vaults (return, BTC benchmark, max drawdown, Sortino, security gate). Optional `section`: `ai_vaults`, `vaults`, `agents`, `apps`, `models`, `signals`, `usage`. Never call an entry a pick or a recommendation.
+- `get_lab_results`: the Strategy Lab boards (`spot` or `leverage`): what $1,000 of paper money is worth now for each strategy, with days, trades and worst drop. Say it is paper money.
+- `get_strategy`: one Strategy Lab bot's full record, stage, source and frozen-code SHA-256.
+- `get_track_record`: one verified track record by vault or agent address, with window, data date and record hash.
+- `prepare_strategy_submission`: the price, the test and a pre-filled link to the submit form. It sends nothing.
 
 ## Examples
+- Which trading strategies actually made money? Call `get_lab_results` and include the losers.
 
 - Which broker MCP servers let the AI place live orders without confirmation? Call `broker_order_gating`.
 - Compare Alpaca MCP and IBKR MCP. Search, then `compare_tools`.

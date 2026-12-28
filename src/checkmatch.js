@@ -8,7 +8,7 @@
 //   name            matched by name only (no link given)
 //   unknown         nothing we track
 const MULTI = new Set(["co.uk", "com.au", "co.jp", "com.br", "co.in", "com.tr"]);
-const GENERIC = new Set(["wallet", "trade", "trading", "exchange", "swap", "intents", "money", "app", "bot", "sol", "solana", "near", "edge", "stack", "advanced", "bloom", "photon", "sigma", "terminal", "cake", "feather", "gemini", "padre", "nova", "jupiter", "shuriken"]);
+const GENERIC = new Set(["wallet", "trade", "trading", "exchange", "swap", "intents", "money", "app", "bot", "sol", "solana", "near", "edge", "stack", "advanced", "bloom", "photon", "sigma", "terminal", "cake", "feather", "gemini", "padre", "nova", "jupiter", "shuriken", "rainbow", "lighter", "jumper"]);
 
 export function regDomain(host) {
   const p = String(host || "").toLowerCase().replace(/\.$/, "").split(".").filter(Boolean);
@@ -118,4 +118,42 @@ export function matchCheck(raw, entries) {
   const topic = entries.filter((e) => words.length && words.every((w) => (KW[w] || []).includes(e.kind) || (e.chains_or_assets || []).some((c) => clean(c).includes(w))));
   if (topic.length) return { verdict: "name", input: raw, parsed: q, entry: topic[0].slug, name: topic[0].name, also: topic.slice(1, 8).map((e) => e.slug) };
   return res("unknown", null);
+}
+
+// Hardware wallets scored on /custody/ (2026-11-05). custody = /data/custody.json (or tools.json's "custody" block).
+// Matched through the check entry (Ledger Live -> Ledger Flex), the maker's site, or the wallet's name, slug or maker.
+// Also returns a revoked reseller named anywhere in the query (e.g. CryptoBilis). Generic words never match alone.
+const CU_STOP = new Set(["foundation"]);
+const cuSlug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+// Also checks the makers' own published reseller lists (custody.reseller_lists): "listed" = shops a maker names as authorized,
+// "marketplace" = a marketplace where a maker names an official storefront (the seller still has to be checked).
+export function matchCustody(raw, entry, custody) {
+  const out = { wallet: null, by: null, reseller: null, listed: [], marketplace: null };
+  if (!custody || !Array.isArray(custody.wallets)) return out;
+  const q = String(raw || "").trim().slice(0, 300), l = q.toLowerCase(), s = cuSlug(q), toks = s.split("-");
+  out.reseller = (custody.revoked_resellers || []).find((v) => (v.match || []).some((m) => l.includes(m))) || null;
+  let host = "";
+  try { host = new URL(/^https?:/i.test(q) ? q : "https://" + q).hostname.toLowerCase().replace(/^www\./, ""); } catch (_) { host = ""; }
+  const isHost = host.includes(".") && !/\s/.test(q);
+  const RL = custody.reseller_lists || {};
+  const mkt = isHost && (custody.marketplaces || []).find((m) => host.includes(m));
+  for (const [slug, m] of Object.entries(RL)) {
+    const hits = (m.entries || []).filter((x) => x.domain && (isHost ? (host === x.domain || host.endsWith("." + x.domain)) : (s.length >= 4 && cuSlug(x.name) === s)));
+    if (!hits.length) continue;
+    const row = { maker: m.maker, slug, list_url: m.list_url, checked: m.checked || custody.checked, names: [...new Set(hits.map((x) => x.name))], countries: [...new Set(hits.map((x) => x.country))], notes: [...new Set(hits.map((x) => x.note).filter(Boolean))] };
+    if (mkt) (out.marketplace ||= { domain: host, makers: [] }).makers.push(row); else out.listed.push(row);
+  }
+  if (mkt && !out.marketplace) out.marketplace = { domain: host, makers: [] };
+  const W = custody.wallets;
+  if (entry) { out.wallet = W.find((x) => x.check_slug === entry.slug) || null; if (out.wallet) out.by = "check entry"; }
+  if (!out.wallet && host.includes(".") && !/\s/.test(q)) { out.wallet = W.find((x) => (x.domains || []).some((d) => host === d || host.endsWith("." + d))) || null; if (out.wallet) out.by = "maker site"; }
+  if (!out.wallet && s.length >= 4) {
+    out.wallet = W.find((x) => {
+      const n = cuSlug(x.name), mk = cuSlug(x.maker).split("-")[0];
+      return s === x.slug || s === n || (n.startsWith(s + "-") && !CU_STOP.has(s)) || s.includes(n)
+        || (x.slug.includes("-") ? s.includes(x.slug) : toks.includes(x.slug)) || (!CU_STOP.has(mk) && mk.length >= 5 && toks.includes(mk));
+    }) || null;
+    if (out.wallet) out.by = "name";
+  }
+  return out;
 }
