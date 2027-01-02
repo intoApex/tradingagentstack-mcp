@@ -1,7 +1,7 @@
 {
   "name": "tradingagentstack-mcp",
-  "version": "0.9.0",
-  "description": "Trading strategies run forward on paper money, verified AI trading leaderboard, safety scores, incidents, and a check for official, fake and lookalike links for trading bots, exchanges and wallets. Read-only directory of over 200 AI trading tools with sources.",
+  "version": "0.11.0",
+  "description": "A test of any trading idea on five years of real prices, trading strategies run forward on paper money, verified AI trading leaderboard, safety scores, incidents, and a check for official, fake and lookalike links for trading bots, exchanges and wallets. Read-only directory of over 200 AI trading tools with sources.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
     "tradingagentstack": {

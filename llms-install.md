@@ -18,7 +18,6 @@ npx -y tradingagentstack-mcp
 - Source: this repository (`src/index.js`), the same code as the published package.
 - Binary name: `tradingagentstack-mcp`.
 - Needs Node.js 18 or later, plus network access to the npm registry and to https://tradingagentstack.com/data/tools.json.
-- Last checked 2026-12-29: npm version `0.9.0`.
 
 ## 2. Hosted endpoint
 
@@ -30,18 +29,18 @@ https://tradingagentstack.com/api/mcp
 
 - Transport: streamable HTTP.
 - Auth: none.
-- Same 14 tools as the published package.
+- Same 15 tools as the published package.
 
 ## Tools to expect
 
-`search_tools`, `get_tool`, `list_category`, `compare_tools`, `broker_order_gating`, `get_risk`, `get_incidents`, `check`, `check_setup`, `get_leaderboard`, `get_track_record`, `get_lab_results`, `get_strategy`, `prepare_strategy_submission`.
+`search_tools`, `get_tool`, `list_category`, `compare_tools`, `broker_order_gating`, `get_risk`, `get_incidents`, `check`, `check_setup`, `get_leaderboard`, `get_track_record`, `get_lab_results`, `get_strategy`, `test_idea`, `prepare_strategy_submission`.
 
-A server that lists only five, eight or ten of these tools is an old version. Switch it to the npm command or the hosted URL above.
+A server that lists fewer than 15 of these tools is an old version. Switch it to the npm command or the hosted URL above.
 
 ## Cline: npm package
 
 1. Run `node -v`. The version must be 18 or newer. If `node` or `npx` is missing, use the hosted endpoint in the next section.
-2. Run `npm view tradingagentstack-mcp version`. A version string means the package is reachable. On 2026-12-29 that version was `0.9.0`.
+2. Run `npm view tradingagentstack-mcp version`. A version string means the package is reachable.
 3. Open the MCP settings file:
    - If `CLINE_MCP_SETTINGS_PATH` is set, edit that path.
    - Otherwise edit `~/.cline/data/settings/cline_mcp_settings.json`.
@@ -70,7 +69,7 @@ A server that lists only five, eight or ten of these tools is an old version. Sw
 cline mcp add tradingagentstack --yes -- npx -y tradingagentstack-mcp
 ```
 
-8. Reload MCP servers in Cline. Success: `tradingagentstack` is enabled and lists the 14 tools named above. The first start can take longer while `npx` downloads the package. Retry once if that start times out.
+8. Reload MCP servers in Cline. Success: `tradingagentstack` is enabled and lists the 15 tools named above. The first start can take longer while `npx` downloads the package. Retry once if that start times out.
 
 `npx -y tradingagentstack-mcp` speaks MCP on stdin and waits. A quiet waiting process is a successful manual start. Stop that process after a manual test so the terminal is free. Cline starts its own process from the settings file.
 
@@ -109,9 +108,9 @@ curl -sS -X POST https://tradingagentstack.com/api/mcp \
   -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":{}}"
 ```
 
-Success is HTTP 200 and a JSON body whose `result.tools` names are the 14 tools listed above.
+Success is HTTP 200 and a JSON body whose `result.tools` names are the 15 tools listed above.
 
-7. Reload MCP servers in Cline. Success: `tradingagentstack` is enabled and lists those 14 tools.
+7. Reload MCP servers in Cline. Success: `tradingagentstack` is enabled and lists those 15 tools.
 
 ## Other clients
 
