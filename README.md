@@ -22,7 +22,9 @@ Strategy Lab results are paper money, run forward on new prices. Every real-mone
 
 ## Install
 
-Hosted endpoint, no key and no sign-in (streamable HTTP, adds signed records): `https://tradingagentstack.com/api/mcp`
+**Claude (web, desktop, phone and Claude Code):** open [our page in Claude's connector directory](https://claude.ai/directory/connectors/tradingagentstack) and press Connect. Free, no sign-in.
+
+**Any other app:** hosted endpoint, no key and no sign-in (streamable HTTP, adds signed records): `https://tradingagentstack.com/api/mcp`
 
 Or run the npm package (Node.js 18 or later): `npx -y tradingagentstack-mcp`
 
