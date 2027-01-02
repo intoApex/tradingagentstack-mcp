@@ -1,6 +1,6 @@
 {
   "name": "tradingagentstack-mcp",
-  "version": "0.9.0",
+  "version": "0.11.0",
   "description": "Read-only MCP server for TradingAgentStack: forward-tested trading strategies (Strategy Lab), verified track records for AI trading agents and vaults (return vs BTC, max drawdown, Sortino, computed from public venue data, signed on the hosted endpoint), safety scores, incidents, and a check for bots, exchanges and wallets before you connect.",
   "mcpName": "io.github.intoApex/tradingagentstack",
   "type": "module",

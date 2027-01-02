@@ -1,0 +1,25 @@
+{
+  "name": "tradingagentstack",
+  "displayName": "TradingAgentStack",
+  "version": "1.0.0",
+  "description": "Test a trading idea on five years of real crypto prices, see which public bots and vaults actually made money, and check a bot before you give it money or keys. Read-only, free, no sign-in.",
+  "author": {
+    "name": "TradingAgentStack",
+    "email": "hello@tradingagentstack.com",
+    "url": "https://tradingagentstack.com"
+  },
+  "homepage": "https://tradingagentstack.com/mcp/",
+  "privacyPolicyUrl": "https://tradingagentstack.com/privacy/",
+  "repository": "https://github.com/intoApex/tradingagentstack-mcp",
+  "license": "MIT",
+  "keywords": [
+    "trading",
+    "crypto",
+    "backtest",
+    "strategies",
+    "trading-bots",
+    "freqtrade",
+    "hyperliquid",
+    "risk"
+  ]
+}

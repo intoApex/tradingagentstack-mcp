@@ -1,0 +1,19 @@
+{
+  "name": "tradingagentstack",
+  "owner": {
+    "name": "TradingAgentStack",
+    "email": "hello@tradingagentstack.com"
+  },
+  "metadata": {
+    "description": "The TradingAgentStack plugin for Claude"
+  },
+  "plugins": [
+    {
+      "name": "tradingagentstack",
+      "source": "./plugin",
+      "description": "Test a trading idea on five years of real crypto prices, see which public bots and vaults actually made money, and check a bot before you give it money or keys.",
+      "category": "finance",
+      "homepage": "https://tradingagentstack.com/mcp/"
+    }
+  ]
+}
